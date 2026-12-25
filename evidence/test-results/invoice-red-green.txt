@@ -1,0 +1,71 @@
+﻿Upstream starter revision 68c85a9, expected red run
+Exit code 1
+✔ characterization: an undiscounted 18% item still invoices correctly (2.252ms)
+✖ invoice #1002 agrees with the 5% GST and discount charged at checkout (2.7913ms)
+✖ applies a capped discount before calculating mixed GST (0.7186ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.7088
+
+✖ failing tests:
+
+test at .shopledger\workshop-baseline\test\invoice.test.js:21:1
+✖ invoice #1002 agrees with the 5% GST and discount charged at checkout (2.7913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1083.24 !== 963.9
+
+      at TestContext.<anonymous> (starter/test\invoice.test.js:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1083.24,
+    expected: 963.9,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at .shopledger\workshop-baseline\test\invoice.test.js:29:1
+✖ applies a capped discount before calculating mixed GST (0.7186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  354 !== 150
+
+      at TestContext.<anonymous> (starter/test\invoice.test.js:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 354,
+    expected: 150,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+v0.9.0 working tree, green run
+Exit code 0
+✔ characterization: an undiscounted 18% item still invoices correctly (3.1092ms)
+✔ invoice #1002 agrees with the 5% GST and discount charged at checkout (0.6748ms)
+✔ applies a capped discount before calculating mixed GST (2.2225ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.7496

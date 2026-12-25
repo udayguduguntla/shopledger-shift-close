@@ -1,0 +1,25 @@
+﻿
+> shopledger@0.9.0 test
+> node --test
+
+✔ HTTP checkout, invoices, credit payments, cancellation, and shift close (589.7417ms)
+✔ characterization: an undiscounted 18% item still invoices correctly (2.4042ms)
+✔ invoice #1002 agrees with the 5% GST and discount charged at checkout (0.4788ms)
+✔ applies a capped discount before calculating mixed GST (1.4352ms)
+✔ order history sorts trading dates newest first without mutating the records (3.6903ms)
+✔ January date-picker bounds exclude December and March (0.5759ms)
+✔ trading dates normalize both input forms and reject impossible dates (1.372ms)
+✔ a numeric settlement of 500 leaves a balance of 732.01 (0.8302ms)
+✔ a string settlement from the browser adds to the customer total numerically (0.4355ms)
+✔ invalid settlement amounts are rejected without mutation (0.9124ms)
+✔ shift close preserves a prior sale and flags its cancellation on the day it happened (5.311ms)
+✔ shift close separates credit and collections, with pending and GST-only exceptions visible (1.196ms)
+✔ coupon allocation, taxable values, GST split, and line totals reconcile to a paise (0.6921ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 807.3326
