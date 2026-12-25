@@ -1,0 +1,38 @@
+name: Verify ShopLedger
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: git diff --exit-code -- data/db.json
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Package the verified revision
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          name="ShopLedger-$version"
+          mkdir -p dist
+          git archive --format=zip --prefix="$name/" --output="dist/$name.zip" HEAD
+          (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")
+      - name: Upload release candidate
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/
+          name: shopledger-release
+          if-no-files-found: error
