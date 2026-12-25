@@ -11,6 +11,7 @@
 - [ ] Check contact-like values in the public upstream sample and visibility of committed author information before publication. The release uses the original public fixture and disposable demo records.
 - [ ] Capture the actual model name and reasoning effort from the Codex UI or original session export, if available. Keep the real prompt record with it.
 - [ ] With explicit approval, publish the entry’s GitHub repo or fork and release, retaining attribution and commits. Check repository, Evidence Pack and release links from a signed-out browser.
+- [ ] For the preferred live submission, confirm the AWS Free plan, deploy and verify the browser demo from a signed-out session. See [the AWS walkthrough](aws-deployment.md).
 - [ ] Open the official form while signed in. Verify required questions, sections, link accessibility, attachment format and size limits. The page observed from a signed-out session showed only Google sign-in.
 - [ ] Submit only after the entrant approves the completed form and confirms the declarations. Save the organizer’s confirmation.
 
@@ -28,5 +29,6 @@
 | GitHub repository | Insert the public URL after publication approval. |
 | Codex Evidence Pack | Insert the public link to `docs/codex-evidence-pack.md`, or use the format the signed-in form requires. |
 | Runnable release | Insert the v0.9.0 public release/download link after approval. The local archive is `dist/ShopLedger-0.9.0.zip`. |
+| Live demo URL | Use the AWS Lambda Function URL after both the hosted smoke test and clean-browser walkthrough pass. |
 | Entrant or workshop details | Use the entrant’s registered information and original invitation. Exact required fields are behind sign-in. |
 | Additional screenshots or video | Use the screenshot links in [verification](verification.md). No video has been recorded. The demo command reproduces the full scenario. |

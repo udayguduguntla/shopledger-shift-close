@@ -48,5 +48,6 @@ npm audit --omit=dev --audit-level=high
 - [Verification report](docs/verification.md)
 - [Submission checklist and entry copy](docs/submission-checklist.md)
 - [Progress tracker](docs/progress.md)
+- [AWS Free plan deployment and live verification](docs/aws-deployment.md)
 
 The project builds on the [ShopLedger workshop starter](https://github.com/JayanGupta/ShopLedger) at `68c85a9`. This version adds the shift-close workflow, checkout price snapshots, date and payment validation, cancellation accounting, regression tests, and a repeatable demo.

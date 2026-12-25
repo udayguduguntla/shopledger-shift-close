@@ -12,7 +12,7 @@ var router = express.Router();
 router.get('/reports/dashboard', function (req, res) {
   var db = store.read();
   res.json({
-    shop: config.shop,
+    shop: store.requestShop() || config.shop,
     summary: reports.getDashboardSummary(db),
     recentAudit: (db.auditLog || []).slice(0, 12)
   });
@@ -50,7 +50,7 @@ router.post('/pricing/preview', function (req, res) {
 });
 
 router.get('/admin/export', function (req, res) {
-  if (!config.adminKey || req.get('Authorization') !== 'Bearer ' + config.adminKey) return res.sendStatus(403);
+  if (store.requestShop() || !config.adminKey || req.get('Authorization') !== 'Bearer ' + config.adminKey) return res.sendStatus(403);
   res.json(store.read());
 });
 

@@ -2,6 +2,7 @@ const { once } = require('node:events');
 const { mkdtempSync, rmSync, rmdirSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+const { populate } = require('./demo-scenario');
 
 const scratch = mkdtempSync(join(tmpdir(), 'shopledger-demo-'));
 process.env.SHOPLEDGER_DB = join(scratch, 'db.json');
@@ -28,15 +29,7 @@ async function demo() {
     return result;
   }
 
-  const { customers } = await request('/customers');
-  const customerId = customers[0].id;
-  const line = id => ({ id, qty: 1 });
-  await request('/orders', { items: [line(1), line(6), line(8)], coupon: 'SAVE10' });
-  await request('/orders', { items: [line(1)], paymentMode: 'upi' });
-  await request('/orders', { items: [line(8)], paymentMode: 'khata', customerId, status: 'pending' });
-  await request('/customers/' + customerId + '/settle', { amount: '20.15', mode: 'upi' });
-  const voided = await request('/orders', { items: [line(8)] });
-  await request('/orders/' + voided.id + '/cancel', {});
+  await populate(request);
 
   const close = await request('/reports/shift-close');
   console.log('Open ' + base + '/#close');

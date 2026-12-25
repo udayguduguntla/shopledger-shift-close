@@ -3,6 +3,7 @@ var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
 var previewSequence = 0;
+var hostedDemo = document.body.hasAttribute('data-hosted-demo');
 
 function get(url, cb) {
   var x = new XMLHttpRequest();
@@ -52,6 +53,10 @@ function loadDashboardSummary() {
   get('/api/reports/dashboard', function (data) {
     if (!data || !data.summary) return;
     var s = data.summary;
+    if (hostedDemo) {
+      document.getElementById('shop-subtitle').textContent = data.shop.name + ' · Pune';
+      document.getElementById('shop-gstin').textContent = 'Sample records';
+    }
 
     document.getElementById('kpi-revenue').textContent = fmtMoney(s.grossRevenue);
     document.getElementById('kpi-tax').textContent =
@@ -603,4 +608,20 @@ loadProducts();
 loadCustomersDropdown();
 loadDashboardSummary();
 loadGstReconciliation();
-if (window.location.hash === '#close') showTab('close');
+if (hostedDemo) {
+  document.getElementById('hosted-demo').hidden = false;
+  document.getElementById('shop-subtitle').textContent = 'ShopLedger Demo Store · Pune';
+  document.getElementById('shop-gstin').textContent = 'Sample records';
+  document.getElementById('reset-hosted-demo').onclick = function () {
+    var button = this;
+    button.disabled = true;
+    post('/api/demo/reset', {}, function (status) {
+      if (status === 200) window.location.reload();
+      else {
+        button.disabled = false;
+        document.getElementById('hosted-demo-status').textContent = 'Reset failed. Try again.';
+      }
+    });
+  };
+}
+if (hostedDemo || window.location.hash === '#close') showTab('close');

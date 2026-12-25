@@ -32,7 +32,7 @@ app.get('/orders/:id/invoice', function (req, res) {
   var db = store.read();
   var o = orders.get(db, req.params.id);
   if (!o) return res.status(404).send('Order not found');
-  res.send(invoice.render(o));
+  res.send(invoice.render(o, store.requestShop()));
 });
 
 app.use(function (err, req, res, next) {

@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+.hosted-demo { padding: 12px 16px; margin-bottom: 16px; border: 1px solid #b0d5cf; border-radius: 9px; background: #eaf7f4; color: #164442; }
+.hosted-demo:not([hidden]) { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hosted-demo span { margin-left: 5px; }
+.hosted-demo [role="status"] { color: #9a3412; }
+
 .close-heading {
   display: flex;
   align-items: flex-end;

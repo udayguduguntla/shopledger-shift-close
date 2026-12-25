@@ -16,3 +16,7 @@ Local resume log. See [the plan](execution-plan.md) and [evidence pack](codex-ev
 Workshop fixture SHA-256 is `5EB8A81A552CA87E4D0A1A5C78AE0312AF93E45CB70F490470A761460C141B09`. The extracted starter had no lockfile, test suite, README or Git metadata. The install generated the lockfile before application changes.
 
 Resume with the [submission checklist](submission-checklist.md). The current blockers are the Google sign-in gate for the exact form fields, the participant’s workshop date and model settings, and explicit approval for any public release or submission.
+
+## Live URL follow-up
+
+The AWS candidate adds separate, expiring demo sessions and a sanitized seed for the public judge URL. Local checks use the Lambda event format and a DynamoDB double. See [the AWS walkthrough](aws-deployment.md) for the account, private test, and publish gates. The entrant indicated an AWS account still needs to be set up. The live verification is pending a confirmed Free plan and an actual AWS URL.
