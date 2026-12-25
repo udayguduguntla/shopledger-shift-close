@@ -2,17 +2,21 @@ var allProducts = [];
 var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
+var previewSequence = 0;
 
 function get(url, cb) {
   var x = new XMLHttpRequest();
   x.open('GET', url);
   x.onload = function () {
+    var parsed;
     try {
-      cb(JSON.parse(x.responseText), x.status);
+      parsed = JSON.parse(x.responseText);
     } catch (e) {
-      cb(null, x.status);
+      parsed = null;
     }
+    cb(parsed, x.status);
   };
+  x.onerror = function () { cb(null, 0); };
   x.send();
 }
 
@@ -29,12 +33,19 @@ function post(url, data, cb) {
     }
     cb(x.status, parsed);
   };
+  x.onerror = function () { cb(0, { error: 'Connection interrupted. Check the register before retrying.' }); };
   x.send(JSON.stringify(data));
 }
 
 function fmtMoney(n) {
   var val = Number(n || 0);
   return '₹' + val.toFixed(2);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function (character) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+  });
 }
 
 function loadDashboardSummary() {
@@ -105,9 +116,9 @@ function renderCatalogTable() {
     var curQty = cartQuantities[p.id] || 0;
 
     html += '<tr>' +
-      '<td><div><span class="sku-code">' + p.sku + '</span><span class="prod-name">' + p.name + '</span></div>' +
-      '<div class="prod-cat">' + p.category + ' · per ' + (p.unit || 'unit') + '</div></td>' +
-      '<td><span class="hsn-badge">HSN ' + p.hsn + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
+      '<td><div><span class="sku-code">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span></div>' +
+      '<div class="prod-cat">' + escapeHtml(p.category) + ' · per ' + escapeHtml(p.unit || 'unit') + '</div></td>' +
+      '<td><span class="hsn-badge">HSN ' + escapeHtml(p.hsn) + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
       '<td class="r"><strong>' + fmtMoney(p.price) + '</strong></td>' +
       '<td class="r">' + stockBadge + reservedNote + '</td>' +
       '<td class="c">' +
@@ -161,6 +172,7 @@ function getSelectedCartItems() {
 }
 
 function updateCartPreview() {
+  var sequence = ++previewSequence;
   var items = getSelectedCartItems();
   var countEl = document.getElementById('cart-count');
   var listEl = document.getElementById('cart-items-list');
@@ -188,7 +200,7 @@ function updateCartPreview() {
   for (var j = 0; j < items.length; j++) {
     var it = items[j];
     miniHtml += '<div class="cart-mini-item">' +
-      '<span>' + it.name + ' &times; ' + it.qty + '</span>' +
+      '<span>' + escapeHtml(it.name) + ' &times; ' + it.qty + '</span>' +
       '<strong>' + fmtMoney(it.price * it.qty) + '</strong>' +
       '</div>';
   }
@@ -196,6 +208,7 @@ function updateCartPreview() {
   listEl.innerHTML = miniHtml;
 
   post('/api/pricing/preview', { items: items, coupon: couponCode }, function (status, res) {
+    if (sequence !== previewSequence) return;
     if (!res || !res.totals) return;
     var t = res.totals;
     document.getElementById('preview-subtotal').textContent = fmtMoney(t.subtotal);
@@ -239,8 +252,8 @@ function loadCustomersDropdown() {
 
     for (var i = 0; i < customersList.length; i++) {
       var c = customersList[i];
-      posOpts += '<option value="' + c.id + '">' + c.name + ' (' + c.type + ' · Due: ' + fmtMoney(c.balance) + ')</option>';
-      settleOpts += '<option value="' + c.id + '">' + c.name + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
+      posOpts += '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (' + escapeHtml(c.type) + ' · Due: ' + fmtMoney(c.balance) + ')</option>';
+      settleOpts += '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
     }
 
     posSelect.innerHTML = posOpts;
@@ -262,7 +275,12 @@ function loadOrders() {
     '&to=' + encodeURIComponent(to);
 
   get('/api/orders' + qs, function (data) {
-    if (!data) return;
+    if (!Array.isArray(data)) {
+      var message = document.getElementById('orders-action-msg');
+      message.className = 'err';
+      message.textContent = data?.error || 'Could not load order history';
+      return;
+    }
     var html = '';
     for (var i = 0; i < data.length; i++) {
       var o = data[i];
@@ -277,16 +295,16 @@ function loadOrders() {
 
       html += '<tr>' +
         '<td><strong>#' + o.id + '</strong></td>' +
-        '<td>' + o.date + '</td>' +
-        '<td><strong>' + (o.customer || 'Walk-in') + '</strong></td>' +
-        '<td style="max-width:260px;font-size:12px;color:#475569">' + itemSummary + '</td>' +
-        '<td><span class="sku-code">' + (o.paymentMode || 'cash').toUpperCase() + '</span></td>' +
-        '<td>' + (o.coupon ? '<span class="gst-badge">' + o.coupon + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
+        '<td>' + escapeHtml(o.date) + '</td>' +
+        '<td><strong>' + escapeHtml(o.customer || 'Walk-in') + '</strong></td>' +
+        '<td style="max-width:260px;font-size:12px;color:#475569">' + escapeHtml(itemSummary) + '</td>' +
+        '<td><span class="sku-code">' + escapeHtml((o.paymentMode || 'cash').toUpperCase()) + '</span></td>' +
+        '<td>' + (o.coupon ? '<span class="gst-badge">' + escapeHtml(o.coupon) + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
         '<td class="r">' + fmtMoney(o.subtotal) + '</td>' +
         '<td class="r" style="color:#15803d">' + (o.discount ? '-' + fmtMoney(o.discount) : '₹0.00') + '</td>' +
         '<td class="r">' + fmtMoney(o.tax) + '</td>' +
         '<td class="r"><strong>' + fmtMoney(o.total) + '</strong></td>' +
-        '<td><span class="status-pill ' + st + '">' + st + '</span></td>' +
+        '<td><span class="status-pill ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span></td>' +
         '<td class="r" style="white-space:nowrap">' +
         '<a class="btn-link" href="/orders/' + o.id + '/invoice" target="_blank">Invoice &nearr;</a>' +
         cancelBtn +
@@ -325,9 +343,9 @@ function renderKhataTable(customers, settlements) {
     var c = customers[i];
     var balColor = c.balance > 0 ? '#b91c1c' : '#15803d';
     html += '<tr>' +
-      '<td><strong>' + c.name + '</strong><div class="prod-cat">' + c.phone + '</div></td>' +
-      '<td><span class="sku-code">' + c.type + '</span>' +
-      (c.gstin ? '<div class="prod-cat">' + c.gstin + '</div>' : '') + '</td>' +
+      '<td><strong>' + escapeHtml(c.name) + '</strong><div class="prod-cat">' + escapeHtml(c.phone) + '</div></td>' +
+      '<td><span class="sku-code">' + escapeHtml(c.type) + '</span>' +
+      (c.gstin ? '<div class="prod-cat">' + escapeHtml(c.gstin) + '</div>' : '') + '</td>' +
       '<td class="r">' + fmtMoney(c.creditLimit) + '</td>' +
       '<td class="r">' + fmtMoney(c.openingBalance) + '</td>' +
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
@@ -342,8 +360,8 @@ function renderKhataTable(customers, settlements) {
   for (var j = 0; j < settlements.length; j++) {
     var s = settlements[j];
     feedHtml += '<div class="settlement-card">' +
-      '<div class="settlement-card-top"><span>' + s.customerName + '</span><span style="color:#15803d">+' + fmtMoney(s.amount) + '</span></div>' +
-      '<div class="settlement-card-sub">' + s.date + ' · ' + String(s.mode).toUpperCase() + ' · ' + (s.note || '') + '</div>' +
+      '<div class="settlement-card-top"><span>' + escapeHtml(s.customerName) + '</span><span style="color:#15803d">+' + fmtMoney(s.amount) + '</span></div>' +
+      '<div class="settlement-card-sub">' + escapeHtml(s.date) + ' · ' + escapeHtml(String(s.mode).toUpperCase()) + ' · ' + escapeHtml(s.note || '') + '</div>' +
       '</div>';
   }
   document.getElementById('settlements-list').innerHTML = feedHtml || '<div class="prod-cat">No settlements logged yet.</div>';
@@ -369,10 +387,10 @@ function renderInventoryAuditTable() {
     }
 
     html += '<tr>' +
-      '<td><span class="sku-code">' + p.sku + '</span></td>' +
-      '<td><strong>' + p.name + '</strong></td>' +
-      '<td>' + p.category + '</td>' +
-      '<td><span class="hsn-badge">' + p.hsn + '</span></td>' +
+      '<td><span class="sku-code">' + escapeHtml(p.sku) + '</span></td>' +
+      '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+      '<td>' + escapeHtml(p.category) + '</td>' +
+      '<td><span class="hsn-badge">' + escapeHtml(p.hsn) + '</span></td>' +
       '<td class="r">' + p.gstPercent + '%</td>' +
       '<td class="r">' + fmtMoney(p.price) + '</td>' +
       '<td class="r">' + p.stock + '</td>' +
@@ -408,9 +426,9 @@ function loadGstReconciliation() {
 
       html += '<tr>' +
         '<td><a class="btn-link" href="/orders/' + r.orderId + '/invoice" target="_blank">#' + r.orderId + ' &nearr;</a></td>' +
-        '<td>' + r.date + '</td>' +
-        '<td>' + r.customer + '</td>' +
-        '<td>' + (r.coupon ? '<span class="gst-badge">' + r.coupon + '</span>' : '-') + '</td>' +
+        '<td>' + escapeHtml(r.date) + '</td>' +
+        '<td>' + escapeHtml(r.customer) + '</td>' +
+        '<td>' + (r.coupon ? '<span class="gst-badge">' + escapeHtml(r.coupon) + '</span>' : '-') + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerSubtotal) + '</td>' +
         '<td class="r">-' + fmtMoney(r.ledgerDiscount) + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerTax) + '</td>' +
@@ -427,7 +445,7 @@ function loadGstReconciliation() {
 }
 
 function showTab(which) {
-  var tabs = ['new', 'orders', 'khata', 'audit'];
+  var tabs = ['new', 'orders', 'khata', 'audit', 'close'];
   for (var i = 0; i < tabs.length; i++) {
     var t = tabs[i];
     document.getElementById('view-' + t).style.display = (t === which) ? '' : 'none';
@@ -435,6 +453,7 @@ function showTab(which) {
   }
   if (which === 'orders') loadOrders();
   if (which === 'khata') loadCustomersDropdown();
+  if (which === 'close') shiftCloseView.load();
   if (which === 'audit') {
     loadGstReconciliation();
     renderInventoryAuditTable();
@@ -446,6 +465,7 @@ document.getElementById('tab-new').onclick = function () { showTab('new'); retur
 document.getElementById('tab-orders').onclick = function () { showTab('orders'); return false; };
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
+document.getElementById('tab-close').onclick = function () { showTab('close'); return false; };
 document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
 
 document.getElementById('pos-search').oninput = function () {
@@ -499,6 +519,7 @@ document.getElementById('clear-cart').onclick = function () {
 };
 
 document.getElementById('place').onclick = function () {
+  var placeButton = this;
   var items = getSelectedCartItems();
   var msg = document.getElementById('msg');
   if (!items.length) {
@@ -517,7 +538,9 @@ document.getElementById('place').onclick = function () {
     coupon: document.getElementById('coupon').value
   };
 
+  placeButton.disabled = true;
   post('/api/orders', payload, function (status, res) {
+    placeButton.disabled = false;
     if (status === 201) {
       cartQuantities = {};
       msg.className = 'ok';
@@ -529,7 +552,7 @@ document.getElementById('place').onclick = function () {
       loadCustomersDropdown();
     } else {
       msg.className = 'err';
-      msg.innerHTML = (res && res.error) ? res.error : 'Order failed';
+      msg.textContent = (res && res.error) ? res.error : 'Order failed';
     }
   });
 };
@@ -547,17 +570,20 @@ document.getElementById('btn-reset-orders').onclick = function () {
 };
 
 document.getElementById('btn-record-settlement').onclick = function () {
+  var settleButton = this;
   var custId = document.getElementById('settle-customer').value;
   var amount = document.getElementById('settle-amount').value; // string from input
   var mode = document.getElementById('settle-mode').value;
   var note = document.getElementById('settle-note').value;
   var khataMsg = document.getElementById('khata-msg');
 
+  settleButton.disabled = true;
   post('/api/customers/' + custId + '/settle', {
     amount: amount,
     mode: mode,
     note: note
   }, function (status, res) {
+    settleButton.disabled = false;
     if (status === 201) {
       khataMsg.className = 'ok';
       khataMsg.textContent = 'Recorded settlement for ' + res.customer.name + '. Updated balance: ' + fmtMoney(res.customer.balance);
@@ -577,3 +603,4 @@ loadProducts();
 loadCustomersDropdown();
 loadDashboardSummary();
 loadGstReconciliation();
+if (window.location.hash === '#close') showTab('close');

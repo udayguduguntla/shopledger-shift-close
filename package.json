@@ -1,12 +1,14 @@
 {
   "name": "shopledger",
-  "version": "0.8.4",
-  "description": "Internal wholesale & retail billing, inventory, and khata ledger for Corner Shop",
+  "version": "0.9.0",
+  "description": "Local billing, inventory, Khata ledger, and shift close for a single shop",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "demo": "node scripts/demo.js",
+    "test": "node --test"
   },
+  "engines": { "node": ">=24" },
   "author": "Rohit <rohit@shopledger.invalid>",
   "license": "ISC",
   "dependencies": {

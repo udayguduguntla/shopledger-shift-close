@@ -4,6 +4,8 @@ var store = require('../lib/store');
 var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
+var cart = require('../lib/cart');
+var shiftClose = require('../lib/shift-close');
 
 var router = express.Router();
 
@@ -21,36 +23,25 @@ router.get('/reports/gst-reconciliation', function (req, res) {
   res.json(reports.getGstReconciliation(db));
 });
 
+router.get('/reports/shift-close', function (req, res) {
+  var result = shiftClose.summarize(store.read(), req.query.date);
+  if (result.error) return res.status(400).json(result);
+  res.json(result);
+});
+
 // Cart live preview calculation for the POS drawer
 router.post('/pricing/preview', function (req, res) {
   var db = store.read();
   var body = req.body || {};
-  var rawItems = body.items || [];
-  var resolved = [];
-
-  for (var i = 0; i < rawItems.length; i++) {
-    var p = null;
-    for (var j = 0; j < db.products.length; j++) {
-      if (db.products[j].id == rawItems[i].id) {
-        p = db.products[j];
-        break;
-      }
-    }
-    if (p && rawItems[i].qty > 0) {
-      resolved.push({
-        id: p.id,
-        name: p.name,
-        hsn: p.hsn,
-        price: p.price,
-        qty: Number(rawItems[i].qty)
-      });
-    }
+  var resolved = cart.resolveItems(db.products, body.items ?? []);
+  if (resolved.error) return res.status(400).json({ error: resolved.error });
+  if (body.coupon != null && (typeof body.coupon !== 'string' || body.coupon.length > 40)) {
+    return res.status(400).json({ error: 'Check the coupon code' });
   }
-
-  var sub = pricing.subtotal(resolved);
+  var sub = pricing.subtotal(resolved.items);
   var code = coupons.normalizeCode(body.coupon);
   var couponStatus = coupons.validate(code, sub);
-  var totals = pricing.computeTotals(resolved, couponStatus.valid ? code : '');
+  var totals = pricing.computeTotals(resolved.items, couponStatus.valid ? code : '');
 
   res.json({
     totals: totals,
@@ -59,7 +50,7 @@ router.post('/pricing/preview', function (req, res) {
 });
 
 router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
+  if (!config.adminKey || req.get('Authorization') !== 'Bearer ' + config.adminKey) return res.sendStatus(403);
   res.json(store.read());
 });
 

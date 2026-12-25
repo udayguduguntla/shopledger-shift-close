@@ -1,8 +1,8 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // used by /api/admin/export and /api/admin/reset
-  adminKey: '',
+  host: process.env.SHOPLEDGER_HOST || '127.0.0.1',
+  adminKey: process.env.SHOPLEDGER_ADMIN_KEY || '',
 
   shop: {
     name: 'ShopLedger Demo Store',

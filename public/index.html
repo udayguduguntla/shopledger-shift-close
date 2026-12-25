@@ -13,7 +13,7 @@
         <div class="brand-logo">SL</div>
         <div>
           <div class="brand-title">
-            ShopLedger <span class="version-pill">v0.8.4</span>
+            ShopLedger <span class="version-pill">v0.9.0</span>
           </div>
           <div class="brand-sub" id="shop-subtitle">Billing, inventory and Khata</div>
         </div>
@@ -67,6 +67,7 @@
       <a href="#audit" id="tab-audit" class="tab-link">
         Inventory &amp; GST Audit <span class="tab-badge warn" id="badge-audit">!</span>
       </a>
+      <a href="#close" id="tab-close" class="tab-link">Shift Close</a>
     </nav>
 
     <!-- TAB 1: NEW ORDER (POS) -->
@@ -401,8 +402,64 @@
         </div>
       </div>
     </section>
+    <section id="view-close" class="tab-view close-view" style="display:none" aria-labelledby="close-title">
+      <div class="close-heading">
+        <div>
+          <h2 id="close-title">Shift Close</h2>
+          <p>Compare the day’s cash and UPI receipts, track Khata, and review exceptions before closing.</p>
+        </div>
+        <form id="close-form" class="close-date-form">
+          <label for="close-date">Trading date <span>(IST)</span></label>
+          <div>
+            <input id="close-date" type="date" required>
+            <button class="btn btn-primary" type="submit">View shift</button>
+            <button class="btn btn-ghost" id="close-latest" type="button" disabled>Latest activity</button>
+          </div>
+        </form>
+      </div>
+      <p id="close-status" class="close-status" role="status"></p>
+      <div id="close-results" hidden>
+        <div class="close-metrics">
+          <div><span>Khata issued</span><strong id="close-credit">₹0.00</strong></div>
+          <div><span>Khata collected</span><strong id="close-collected">₹0.00</strong></div>
+          <div><span>GST billed</span><strong id="close-tax">₹0.00</strong></div>
+          <div><span>Active invoices</span><strong id="close-orders">0</strong><small id="close-pending"></small></div>
+        </div>
+        <div class="close-grid">
+          <section class="panel close-panel" aria-labelledby="receipt-title">
+            <h3 id="receipt-title">Receipt comparison</h3>
+            <p>Enter counted cash and confirmed UPI receipts for the selected day.</p>
+            <div class="table-wrap">
+              <table class="data-table close-table">
+                <thead><tr><th>Channel</th><th class="r">Orders</th><th class="r">Khata payments</th><th class="r">Expected</th><th>Observed</th><th>Difference</th></tr></thead>
+                <tbody>
+                  <tr id="close-cash"><th scope="row">Cash</th><td class="r"></td><td class="r"></td><td class="r"></td><td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="Observed cash" placeholder="0.00"></td><td><output aria-live="polite"></output></td></tr>
+                  <tr id="close-upi"><th scope="row">UPI</th><td class="r"></td><td class="r"></td><td class="r"></td><td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="Observed UPI" placeholder="0.00"></td><td><output aria-live="polite"></output></td></tr>
+                  <tr id="close-other"><th scope="row">Other</th><td class="r"></td><td class="r"></td><td class="r"></td><td colspan="2">Review separately</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="close-footnote">Expected receipts include active orders and Khata payments. Review cancelled cash or UPI bills for manual refunds.</p>
+          </section>
+          <section class="panel close-panel" aria-labelledby="exception-title">
+            <h3 id="exception-title">Needs review</h3>
+            <ul class="close-exceptions" id="close-exceptions"></ul>
+          </section>
+        </div>
+        <section class="panel close-panel close-activity" aria-labelledby="activity-title">
+          <h3 id="activity-title">Shift activity</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Record</th><th>Type</th><th>Channel</th><th class="r">Amount</th></tr></thead>
+              <tbody id="close-activity"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
 
+  <script src="js/shift-close.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
