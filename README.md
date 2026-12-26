@@ -1,8 +1,12 @@
 # ShopLedger Shift Close
 
+[Open the public ShopLedger Shift Close demo](https://shopledger-demo-two.vercel.app/) ? [Codex Evidence Pack](docs/codex-evidence-pack.md)
+
+The workshop starter is [JayanGupta/ShopLedger](https://github.com/JayanGupta/ShopLedger). This public copy preserves the development sequence with anonymized sample records and the old admin value removed. See the [commit map](docs/publication-history.md).
+
 Close a kirana shop’s trading day by checking cash and UPI receipts against orders and Khata repayments. See credit issued, GST billed, pending dispatches, and cancelled or inconsistent invoices in the same review.
 
-![Shift Close showing matched cash, a one-paise UPI difference, and a cancelled bill](evidence/screenshots/shift-close.jpg)
+![Shift Close showing matched cash, a one-paise UPI difference, and a cancelled bill verification notes](docs/verification.md)
 
 ## Run the demo
 

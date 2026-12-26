@@ -25,9 +25,7 @@ The starter `data/db.json` SHA-256 was `5EB8A81A552CA87E4D0A1A5C78AE0312AF93E45C
 
 ## Browser evidence
 
-- [Starter mismatched invoice #1002](../evidence/screenshots/invoice-baseline.jpg)
-- [Corrected totals for invoice #1002](../evidence/screenshots/invoice-corrected.jpg)
-- [New invoice with three GST rates](../evidence/screenshots/invoice-mixed-rates.jpg)
-- [Shift Close comparison and cancellation](../evidence/screenshots/shift-close.jpg)
+- [Sanitized demo preview](../evidence/screenshots/aws-local-preview.jpg)
+- [Verified public demo](https://shopledger-demo-two.vercel.app/)
 
 The [red/green regression replay](../evidence/test-results/invoice-red-green.txt) compares a temporary upstream archive with the release code. The [full test output](../evidence/test-results/node-test.txt) records the automated run.

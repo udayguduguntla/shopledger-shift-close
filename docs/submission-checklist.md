@@ -8,7 +8,7 @@
 - [x] Local browser demo and before/after screenshots.
 - [ ] Check the entrant’s workshop date and the personalized one-month deadline. The official page does not provide a single calendar deadline for all entrants.
 - [ ] Confirm that a workshop-starter extension is accepted as the entrant's solo project if the signed-in form or invite specifies original-project restrictions beyond the public rules.
-- [ ] Check contact-like values in the public upstream sample and visibility of committed author information before publication. The release uses the original public fixture and disposable demo records.
+- [x] Anonymized starter contacts and removed the historical admin value from the public branch.
 - [ ] Capture the actual model name and reasoning effort from the Codex UI or original session export, if available. Keep the real prompt record with it.
 - [ ] With explicit approval, publish the entry’s GitHub repo or fork and release, retaining attribution and commits. Check repository, Evidence Pack and release links from a signed-out browser.
 - [x] Publish the demo and verify it without a login. The [Vercel Hobby demo](https://shopledger-demo-two.vercel.app/) passed the public HTTPS smoke test and opened directly to Shift Close in the browser. See [the hosting notes](vercel-demo.md).
