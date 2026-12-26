@@ -15,11 +15,11 @@
 | Ship | Prepared the v0.9.0 source release and published a sanitized interactive demo on Vercel Hobby after the AWS console and CLI access attempts failed. Verified public HTTPS without signing in and opened Shift Close in the browser. | [Public demo](https://shopledger-demo-two.vercel.app/), [hosting notes](vercel-demo.md), and [demo evidence verification notes](verification.md). |
 | Automate | Authored a GitHub Actions workflow for clean install, the scratch-store test suite, dependency advisories, and an optional committed-source ZIP artifact. | [Workflow](../.github/workflows/verify.yml). Its local equivalents were run. Hosted GitHub Actions evidence is pending publication. |
 
-## Prompts and settings
+## Project prompts and Codex usage
 
-The initiating Codex conversation requested a proper plan covering the pasted workshop and contest brief, online research, and a competitive approach. Actual excerpts from the attached instruction include “Understand and extract” the workshop requirements, “Attempt to run the existing application and establish a baseline,” “Do not stop after creating the plan. Proceed with implementation,” and “Never claim that a particular model, reasoning effort, capability, or tool was used unless it was actually used.” Keep this conversation as the authoritative prompt record. Workshop checkpoint prompts were consulted, with the local ticket exercise tracked through terminal runs and Git.
+Codex was asked to trace the ShopLedger starter, reproduce the invoice mismatch, implement and test the Shift Close workflow, verify the deployment without authentication, and prepare the public repository. The stage trace above links those project activities to their outputs.
 
-All recorded work here took place in one Codex desktop conversation using workspace file reads and patches, shell and Git, web research, and browser automation. Exact model selector label and reasoning-effort setting were not observed, and no model or effort changes were made by this session. The per-stage effort suggestions in the plan describe proposed choices for future tasks. For submission, attach the desktop settings or session export if it displays the actual values. If a separate pre-submission review is run, capture its settings before starting and record its findings and follow-up commit independently.
+Only work attributable to ShopLedger belongs in this record. Full-project token totals are unavailable because the available records do not isolate the engineering work from the rest of the conversation. No chat-wide token counts, unrelated conversations, estimated usage, or unverified per-stage model and reasoning settings are included. Add a measurement only when its source and scope identify the specific ShopLedger engineering work it covers.
 
 ## Rubric self-assessment
 
