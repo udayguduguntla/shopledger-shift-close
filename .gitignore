@@ -6,3 +6,4 @@ dist/
 .DS_Store
 *.bak
 data/*.tmp.json
+/cloud/.vercel-demo-key

@@ -12,7 +12,7 @@
 | Test | Ran characterization and red/green assertions in Node, isolated Express tests, browser interactions, an audit, and a loopback timing check. | [Verification results and captures](verification.md), [tests](../test). |
 | Review | Reviewed request handling, HTML rendering, lost-write boundaries, and route/store semantics. Removed the hardcoded export key from the current tree, set loopback defaults, and addressed stale preview and double-click behavior. | [Review decisions](verification.md) and `5b53da8`. |
 | Document | Wrote judge setup, requirements, architecture, evidence, submission and agent guidance around the actual artifact. | [README](../README.md), [AGENTS](../AGENTS.md), and [entry checklist](submission-checklist.md). |
-| Ship | Prepared the v0.9.0 source release and a local demo using the real HTTP API. Browser opened the printed URL and showed the expected comparison and invoice drill-down. | `dist/ShopLedger-0.9.0.zip`, adjacent checksum, and [demo evidence](../evidence/screenshots/shift-close.jpg). |
+| Ship | Prepared the v0.9.0 source release and published a sanitized interactive demo on Vercel Hobby after the AWS console and CLI access attempts failed. Verified public HTTPS without signing in and opened Shift Close in the browser. | [Public demo](https://shopledger-demo-two.vercel.app/), [hosting notes](vercel-demo.md), and [demo evidence](../evidence/screenshots/shift-close.jpg). |
 | Automate | Authored a GitHub Actions workflow for clean install, the scratch-store test suite, dependency advisories, and an optional committed-source ZIP artifact. | [Workflow](../.github/workflows/verify.yml). Its local equivalents were run. Hosted GitHub Actions evidence is pending publication. |
 
 ## Prompts and settings
@@ -28,7 +28,7 @@ All recorded work here took place in one Codex desktop conversation using worksp
 | Lifecycle coverage and depth | 30 | Eight traceable outputs and a browser-verified local release workflow. Hosted automation evidence is pending. |
 | Codex capability use and fit | 25 | The web verified rules, terminal proved regressions, and the browser validated the judge-facing flow. Each capability has an observable output. |
 | Model and reasoning-effort discipline | 20 | The plan explains when to use deeper reasoning. The actual model and effort settings need participant-side capture. |
-| Working result and engineering craft | 15 | Reproducible seeded demo, 13 passing tests, zero known production dependency advisories during the check, and original data preserved. Responsive viewport verification remains open. |
+| Working result and engineering craft | 15 | Reproducible seeded demo, 14 passing tests, and an unsigned-in smoke test covering live checkout, invoices, Khata, cancellation, reset and session isolation. Responsive viewport verification remains open. |
 | Problem worth solving and originality | 10 | Checkout, credit, repayments and cancellations are reconciled in one local workflow. Originality is in the shift-close extension. Merchant field validation remains open. |
 
 No numeric self-score is assigned. The official rubric and deliverables are published by GeeksforGeeks. [Challenge rules](https://www.geeksforgeeks.org/build-with-codex-access-code)

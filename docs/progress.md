@@ -19,4 +19,4 @@ Resume with the [submission checklist](submission-checklist.md). The current blo
 
 ## Live URL follow-up
 
-The AWS candidate adds separate, expiring demo sessions and a sanitized seed for the public judge URL. Local checks use the Lambda event format and a DynamoDB double. See [the AWS walkthrough](aws-deployment.md) for the account, private test, and publish gates. The entrant indicated an AWS account still needs to be set up. The live verification is pending a confirmed Free plan and an actual AWS URL.
+The AWS candidate passed local Lambda adapter checks using a DynamoDB double. The AWS service console redirected back to Projects and CLI access did not complete. The deployment moved to Vercel Hobby, where the [public demo](https://shopledger-demo-two.vercel.app/) passed an unsigned-in smoke test and a browser check. All 14 local tests passed on the submission audit. The Vercel source changes still need to be included in the public repository. See [hosting notes](vercel-demo.md) and the [submission checklist](submission-checklist.md).

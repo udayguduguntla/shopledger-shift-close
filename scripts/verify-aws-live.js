@@ -2,15 +2,16 @@ const assert = require('node:assert/strict');
 
 async function verify() {
   const target = new URL(process.argv[2] || 'https://example.invalid');
-  assert.equal(target.protocol, 'https:', 'Provide the HTTPS Lambda Function URL');
-  assert.match(target.hostname, /^[a-z0-9]+\.lambda-url\.[a-z0-9-]+\.on\.aws$/, 'Provide the ShopLedger Lambda Function URL');
+  const local = target.hostname === 'localhost' && process.argv.includes('--local');
+  assert.ok(local || target.protocol === 'https:', 'Provide an HTTPS demo URL');
+  assert.ok(local || /^[a-z0-9]+\.lambda-url\.[a-z0-9-]+\.on\.aws$|^[a-z0-9-]+\.vercel\.app$/.test(target.hostname), 'Provide the ShopLedger demo URL');
   const origin = target.origin;
 
   async function request(path, { cookie, body, status = 200 } = {}) {
     const headers = {};
-    if (cookie) headers.Cookie = cookie;
+    if (cookie) headers.Cookie = [...cookie.values()].join('; ');
     if (body !== undefined) {
-      headers.Origin = origin;
+      headers.Origin = local ? 'https://' + target.host : origin;
       headers['Content-Type'] = 'application/json';
     }
     const reply = await fetch(origin + path, {
@@ -22,6 +23,14 @@ async function verify() {
     });
     const text = await reply.text();
     assert.equal(reply.status, status, path + ' returned ' + reply.status);
+    if (cookie) {
+      for (const value of reply.headers.getSetCookie()) {
+        const pair = value.split(';')[0];
+        const name = pair.slice(0, pair.indexOf('='));
+        if (/; Max-Age=0(?:;|$)/i.test(value)) cookie.delete(name);
+        else cookie.set(name, pair);
+      }
+    }
     return { text, headers: reply.headers };
   }
   const json = async (path, options) => JSON.parse((await request(path, options)).text);
@@ -31,14 +40,14 @@ async function verify() {
     assert.match(home.text, /data-hosted-demo/);
     const cookie = home.headers.getSetCookie().find(value => value.startsWith('__Host-shopledger-demo='));
     assert.ok(cookie && cookie.includes('Secure') && cookie.includes('HttpOnly'), 'Missing protected demo session cookie');
-    return cookie.split(';')[0];
+    return new Map([['__Host-shopledger-demo', cookie.split(';')[0]]]);
   }
 
   assert.deepEqual(await json('/healthz'), { status: 'ok', mode: 'demo' });
   await request('/js/shift-close.js');
   const visitorA = await openDemo();
   const visitorB = await openDemo();
-  assert.notEqual(visitorA, visitorB);
+  assert.notDeepEqual(visitorA, visitorB);
   const first = { cookie: visitorA };
   const second = { cookie: visitorB };
   const baseline = await json('/api/reports/shift-close', first);
@@ -68,6 +77,8 @@ async function verify() {
   assert.equal(settled.creditIssued, 165.20);
   assert.equal(settled.channels.upi.expected, 693.16);
   assert.equal((await json('/api/reports/shift-close', second)).channels.upi.expected, 692.15);
+  await json('/api/demo/reset', { ...first, body: {} });
+  assert.equal((await json('/api/reports/shift-close', first)).channels.upi.expected, 692.15);
   console.log('Live HTTPS, demo assets, invoice, billing, Khata, cancellation, disabled export and visitor isolation passed.');
 }
 

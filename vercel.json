@@ -1,0 +1,12 @@
+{
+  "builds": [
+    {
+      "src": "api/demo.js",
+      "use": "@vercel/node",
+      "config": { "includeFiles": ["public/**", "cloud/.vercel-demo-key"], "maxDuration": 10 }
+    }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "/api/demo.js?__shopledger_path=/$1" }
+  ]
+}
